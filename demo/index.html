@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Alumni Connect | Login</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+<body>
+  <div class="login-container">
+    <!-- Left Panel -->
+    <div class="login-left">
+      <h1>Welcome to <span class="brand">Alumni Connect</span> 🎓</h1>
+      <p>Connect, Learn & Grow with your community.</p>
+      <img src="./log.png" class="login-illustration" alt="Alumni Illustration">
+    </div>
+
+    <!-- Right Panel (Login Form) -->
+    <div class="login-right">
+      <form class="login-form" id="loginForm">
+        <h2 class="form-title">Sign In</h2>
+
+        <div class="input-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter username" required />
+        </div>
+
+        <div class="input-group password-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password" required />
+          <span class="toggle-password" onclick="togglePassword()">👁️</span>
+        </div>
+
+        <!-- College Dropdown -->
+        <div class="input-group">
+          <label for="college">Select College</label>
+          <select id="college" required>
+            <option value="">-- Select College --</option>
+            <option value="iiit-bhagalpur">IIIT Bhagalpur</option>
+          </select>
+        </div>
+
+        <div class="input-group">
+          <label for="role">Login as</label>
+          <select id="role" required>
+            <option value="">-- Select Role --</option>
+            <option value="admin">Admin</option>
+            <option value="alumni">Alumni</option>
+            <option value="student">Student</option>
+          </select>
+        </div>
+
+        <div class="extras">
+          <label><input type="checkbox" id="rememberMe"> Remember Me</label>
+          <a href="#" class="forgot-link">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="login-btn">Login</button>
+      </form>
+
+      <footer class="login-footer">
+        <p>© 2025 Alumni Connect. All Rights Reserved.</p>
+      </footer>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    function togglePassword() {
+      const passField = document.getElementById("password");
+      passField.type = passField.type === "password" ? "text" : "password";
+    }
+  </script>
+</body>
+</html>

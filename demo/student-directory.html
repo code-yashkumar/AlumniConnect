@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Manage Students | Alumni Connect</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      background: #f8fafc;
+      color: #333;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+    }
+
+    .btn {
+      background: #0077B6;
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn:hover {
+      background: #005f8a;
+    }
+
+    .table-container {
+      max-height: 400px;
+      overflow-y: auto;
+      margin-top: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      table-layout: auto;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #eaeaea;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .actions button {
+      margin-right: 8px;
+    }
+
+    input, select {
+      padding: 8px;
+      margin: 5px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    .form-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      z-index: 1000;
+      width: 300px;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.4);
+      z-index: 999;
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-bottom: 20px;
+      color: #0077B6;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+
+    .reset-btn {
+      background: #ff9800;
+      margin-top: 10px;
+    }
+
+    .reset-btn:hover {
+      background: #e68a00;
+    }
+  </style>
+</head>
+<body>
+
+  <a class="back-link" href="admin.html"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
+  <h1>Manage Students</h1>
+  <button class="btn" onclick="openForm()">➕ Add Student</button>
+  <button class="btn reset-btn" onclick="resetStudents()">🔄 UNDO</button>
+
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Course</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="studentTable"></tbody>
+    </table>
+  </div>
+
+  <!-- Add/Edit Form Popup -->
+  <div id="formPopup" class="form-popup" style="display:none;">
+    <h3 id="formTitle">Add Student</h3>
+    <input type="text" id="studentName" placeholder="Name" required>
+    <input type="text" id="studentCourse" placeholder="Course" required>
+    <input type="email" id="studentEmail" placeholder="Email" required>
+    <div style="margin-top: 10px; text-align: right;">
+      <button class="btn" onclick="saveStudent()">Save</button>
+      <button class="btn" style="background:#ccc; color:#333;" onclick="closeForm()">Cancel</button>
+    </div>
+  </div>
+  <div id="overlay" class="overlay" style="display:none;" onclick="closeForm()"></div>
+
+  <script>
+    let editingIndex = -1;
+
+    const sampleStudents = [
+      { name: "Aditya Verma", course: "Computer Science", email: "aditya.verma@example.com" },
+      { name: "Priya Singh", course: "Information Technology", email: "priya.singh@example.com" },
+      { name: "Rohan Mehta", course: "Mechanical Engineering", email: "rohan.mehta@example.com" },
+      { name: "Sneha Gupta", course: "Electrical Engineering", email: "sneha.gupta@example.com" },
+      { name: "Karan Joshi", course: "Civil Engineering", email: "karan.joshi@example.com" }
+    ];
+
+    // Initialize or load students
+    function initializeStudents() {
+      if (!localStorage.getItem('students')) {
+        localStorage.setItem('students', JSON.stringify(sampleStudents));
+      }
+    }
+
+    function getStudents() {
+      return JSON.parse(localStorage.getItem('students') || '[]');
+    }
+
+    function setStudents(data) {
+      localStorage.setItem('students', JSON.stringify(data));
+    }
+
+    function renderTable() {
+      const students = getStudents();
+      const tbody = document.getElementById('studentTable');
+      tbody.innerHTML = "";
+
+      students.forEach((student, index) => {
+        const row = `<tr>
+          <td>${student.name}</td>
+          <td>${student.course}</td>
+          <td>${student.email}</td>
+          <td class="actions">
+            <button class="btn" onclick="editStudent(${index})">✏️ Edit</button>
+            <button class="btn" style="background:#e63946;" onclick="deleteStudent(${index})">🗑️ Delete</button>
+          </td>
+        </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    function openForm() {
+      editingIndex = -1;
+      document.getElementById('formTitle').innerText = "Add Student";
+      document.getElementById('studentName').value = "";
+      document.getElementById('studentCourse').value = "";
+      document.getElementById('studentEmail').value = "";
+      document.getElementById('formPopup').style.display = "block";
+      document.getElementById('overlay').style.display = "block";
+    }
+
+    function closeForm() {
+      document.getElementById('formPopup').style.display = "none";
+      document.getElementById('overlay').style.display = "none";
+    }
+
+    function saveStudent() {
+      const name = document.getElementById('studentName').value.trim();
+      const course = document.getElementById('studentCourse').value.trim();
+      const email = document.getElementById('studentEmail').value.trim();
+
+      if (!name || !course || !email) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      const students = getStudents();
+
+      if (editingIndex === -1) {
+        students.push({ name, course, email });
+      } else {
+        students[editingIndex] = { name, course, email };
+      }
+
+      setStudents(students);
+      renderTable();
+      closeForm();
+    }
+
+    function editStudent(index) {
+      const student = getStudents()[index];
+      editingIndex = index;
+      document.getElementById('formTitle').innerText = "Edit Student";
+      document.getElementById('studentName').value = student.name;
+      document.getElementById('studentCourse').value = student.course;
+      document.getElementById('studentEmail').value = student.email;
+      document.getElementById('formPopup').style.display = "block";
+      document.getElementById('overlay').style.display = "block";
+    }
+
+    function deleteStudent(index) {
+      if (confirm("Are you sure you want to delete this student?")) {
+        const students = getStudents();
+        students.splice(index, 1);
+        setStudents(students);
+        renderTable();
+      }
+    }
+
+    function resetStudents() {
+      if(confirm("This will reset the student list to default sample students.")) {
+        localStorage.setItem('students', JSON.stringify(sampleStudents));
+        renderTable();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initializeStudents();
+      renderTable();
+    });
+  </script>
+</body>
+</html>

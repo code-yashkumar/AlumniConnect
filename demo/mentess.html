@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mentees List</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      background: #f0f4f8;
+      color: #333;
+      padding: 20px;
+    }
+    h1 {
+      color: #023e8a;
+      font-weight: 700;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .back-btn {
+      background: #0077B6;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 30px;
+      transition: background 0.3s ease;
+    }
+    .back-btn:hover {
+      background: #005f8a;
+    }
+    ul.student-list {
+      list-style-type: none;
+      padding: 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    ul.student-list li {
+      background: white;
+      margin-bottom: 12px;
+      padding: 15px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      cursor: pointer;
+      font-weight: 600;
+      color: #023e8a;
+      transition: background-color 0.3s ease;
+    }
+    ul.student-list li:hover {
+      background: #e0f0ff;
+    }
+
+    /* Modal Styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 9999;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: rgba(0,0,0,0.5);
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      padding: 25px 30px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      position: relative;
+      animation: fadeIn 0.3s ease forwards;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(-20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    .modal-close {
+      position: absolute;
+      right: 15px;
+      top: 15px;
+      background: transparent;
+      border: none;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #555;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+    .modal-close:hover {
+      color: #0077B6;
+    }
+    .modal-content h2 {
+      margin-top: 0;
+      color: #023e8a;
+      margin-bottom: 15px;
+    }
+    .modal-content p {
+      margin: 6px 0;
+      line-height: 1.4;
+      color: #444;
+    }
+    .section-title {
+      font-weight: 600;
+      margin-top: 15px;
+      margin-bottom: 6px;
+      color: #0077B6;
+      border-bottom: 1px solid #0077B6;
+      padding-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+
+  <a href="alumni.html" class="back-btn">← Back to Alumni Dashboard</a>
+
+  <h1>Mentees List</h1>
+
+  <ul class="student-list" id="studentList">
+    <!-- JavaScript will populate this -->
+  </ul>
+
+  <!-- Modal -->
+  <div class="modal" id="studentModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <button class="modal-close" id="closeModal" aria-label="Close modal">&times;</button>
+      <h2 id="modalTitle">Student Name</h2>
+      <div>
+        <div>
+          <div class="section-title">Academic Details</div>
+          <p id="academicDetails"></p>
+        </div>
+        <div>
+          <div class="section-title">Skills</div>
+          <p id="skills"></p>
+        </div>
+        <div>
+          <div class="section-title">Progress Report</div>
+          <p id="progressReport"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Sample student data
+    const students = [
+      {
+        name: "Alice Johnson",
+        academic: "BSc Computer Science, 3.8 GPA",
+        skills: "JavaScript, Python, React",
+        progress: "Completed 5 mentorship sessions; working on personal project."
+      },
+      {
+        name: "Bob Smith",
+        academic: "BA Economics, 3.6 GPA",
+        skills: "Data Analysis, Excel, SQL",
+        progress: "Completed 3 mentorship sessions; improving interview skills."
+      },
+      {
+        name: "Carla Mendoza",
+        academic: "BEng Mechanical Engineering, 3.9 GPA",
+        skills: "CAD, MATLAB, Project Management",
+        progress: "Completed 7 mentorship sessions; leading a team project."
+      },
+      {
+        name: "David Lee",
+        academic: "BSc Biology, 3.5 GPA",
+        skills: "Lab techniques, Data visualization",
+        progress: "Completed 4 mentorship sessions; preparing for grad school."
+      },
+      {
+        name: "Ella Patel",
+        academic: "BA Psychology, 3.7 GPA",
+        skills: "Research, SPSS, Public Speaking",
+        progress: "Completed 6 mentorship sessions; published research paper."
+      },
+      {
+        name: "Frank Nguyen",
+        academic: "BSc Information Technology, 3.4 GPA",
+        skills: "Networking, Cybersecurity basics",
+        progress: "Completed 2 mentorship sessions; building cybersecurity toolkit."
+      },
+      {
+        name: "Grace Kim",
+        academic: "BSc Mathematics, 3.85 GPA",
+        skills: "Statistics, R, Machine Learning",
+        progress: "Completed 5 mentorship sessions; developing ML model."
+      },
+      {
+        name: "Henry Wilson",
+        academic: "BSc Environmental Science, 3.6 GPA",
+        skills: "GIS, Environmental Policy",
+        progress: "Completed 4 mentorship sessions; working on sustainability project."
+      },
+      {
+        name: "Isabella Rossi",
+        academic: "BA Literature, 3.75 GPA",
+        skills: "Creative writing, Editing",
+        progress: "Completed 3 mentorship sessions; published short story."
+      },
+      {
+        name: "Jack Miller",
+        academic: "BSc Physics, 3.9 GPA",
+        skills: "Quantum Mechanics, Python",
+        progress: "Completed 6 mentorship sessions; preparing for research internship."
+      }
+    ];
+
+    const studentList = document.getElementById("studentList");
+    const modal = document.getElementById("studentModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const academicDetails = document.getElementById("academicDetails");
+    const skills = document.getElementById("skills");
+    const progressReport = document.getElementById("progressReport");
+    const closeModalBtn = document.getElementById("closeModal");
+
+    // Populate list
+    students.forEach((student, index) => {
+      const li = document.createElement("li");
+      li.textContent = student.name;
+      li.setAttribute("tabindex", "0");
+      li.style.outline = "none";
+      li.addEventListener("click", () => showStudentDetails(index));
+      li.addEventListener("keypress", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          showStudentDetails(index);
+        }
+      });
+      studentList.appendChild(li);
+    });
+
+    // Show modal with details
+    function showStudentDetails(index) {
+      const student = students[index];
+      modalTitle.textContent = student.name;
+      academicDetails.textContent = student.academic;
+      skills.textContent = student.skills;
+      progressReport.textContent = student.progress;
+      modal.style.display = "flex";
+
+      // Focus the close button for accessibility
+      closeModalBtn.focus();
+    }
+
+    // Close modal
+    closeModalBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    // Close modal on clicking outside content
+    modal.addEventListener("click", e => {
+      if (e.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+
+    // Close modal on Escape key
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && modal.style.display === "flex") {
+        modal.style.display = "none";
+      }
+    });
+  </script>
+
+</body>
+</html>

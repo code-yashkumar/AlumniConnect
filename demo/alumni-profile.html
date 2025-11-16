@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alumni Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 20px;
+      background: #f4f6f9;
+      color: #333;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .back-link, .logout-btn {
+      text-decoration: none;
+      color: #0077B6;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .logout-btn:hover, .back-link:hover {
+      text-decoration: underline;
+    }
+    .profile-container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    .profile-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .profile-photo {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 15px;
+      border: 3px solid #0077B6;
+    }
+    h1 {
+      margin: 0;
+      color: #0077B6;
+    }
+    .profile-role {
+      color: #555;
+      font-weight: 500;
+      margin-bottom: 15px;
+    }
+    .edit-btn, .save-btn {
+      background: #0077B6;
+      color: white;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background-color 0.3s ease;
+    }
+    .edit-btn:hover, .save-btn:hover {
+      background: #005f8a;
+    }
+    .save-btn {
+      background: #28a745;
+      display: none;
+      margin-top: 15px;
+    }
+    .profile-section {
+      margin-bottom: 30px;
+    }
+    .profile-section h2 {
+      border-bottom: 2px solid #0077B6;
+      padding-bottom: 5px;
+      margin-bottom: 20px;
+      color: #0077B6;
+    }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: 600;
+      color: #444;
+    }
+    input.edit-field {
+      width: 100%;
+      padding: 8px 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+      display: none; /* hidden by default */
+      box-sizing: border-box;
+    }
+    span.display-field {
+      display: inline-block;
+      margin-top: 5px;
+      font-weight: 500;
+      font-size: 1rem;
+      color: #222;
+    }
+    /* Friend Cards Hover Effect */
+    .friends-bar h2 {
+      margin-bottom: 15px;
+      color: #0077B6;
+    }
+    .friends-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .friend-card {
+      background: #f3f3f3;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      transition: transform 0.2s, background-color 0.2s;
+      user-select: none;
+    }
+    .friend-card:hover {
+      transform: scale(1.05);
+      background: #e0e0e0;
+    }
+
+    /* Modal Styling */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      padding: 25px 30px;
+      border-radius: 12px;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+    .modal-content h3 {
+      margin-top: 0;
+      color: #0077B6;
+    }
+    .close-modal, .connect-btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-top: 15px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .close-modal {
+      background: #dc3545;
+      color: white;
+    }
+    .connect-btn {
+      background: #0077B6;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .close-modal:hover {
+      background: #b52a3a;
+    }
+    .connect-btn:hover {
+      background: #005f8a;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="alumni.html" class="back-link">← Back to Dashboard</a>
+    <a href="index.html" class="logout-btn">Logout</a>
+  </div>
+
+  <main class="profile-container">
+    <header class="profile-header">
+      <img src="https://i.pravatar.cc/150?img=12" alt="Profile Photo" class="profile-photo" />
+      <h1 id="alumniName">Rahul Sharma</h1>
+      <p class="profile-role" id="alumniRole">Software Engineer | Batch 2018</p>
+      <button class="edit-btn" id="editProfileBtn">✏ Edit Profile</button>
+    </header>
+
+    <section class="profile-section">
+      <h2>Academic Information</h2>
+      <form id="academicForm" onsubmit="return false;">
+        <label>Name:</label>
+        <span class="display-field" id="displayName">Rahul Sharma</span>
+        <input type="text" id="name" value="Rahul Sharma" class="edit-field" />
+
+        <label>Email:</label>
+        <span class="display-field" id="displayEmail">rahul@example.com</span>
+        <input type="email" id="email" value="rahul@example.com" class="edit-field" />
+
+        <label>Phone:</label>
+        <span class="display-field" id="displayPhone">+91-9876543210</span>
+        <input type="tel" id="phone" value="+91-9876543210" class="edit-field" />
+
+        <label>Batch:</label>
+        <span class="display-field" id="displayBatch">2018</span>
+        <input type="text" id="batch" value="2018" class="edit-field" />
+
+        <label>Branch:</label>
+        <span class="display-field" id="displayBranch">Computer Science</span>
+        <input type="text" id="branch" value="Computer Science" class="edit-field" />
+      </form>
+    </section>
+
+    <section class="profile-section">
+      <h2>Job Profile</h2>
+      <form id="jobForm" onsubmit="return false;">
+        <label>Current Company:</label>
+        <span class="display-field" id="displayCompany">Tech Solutions Pvt Ltd</span>
+        <input type="text" id="company" value="Tech Solutions Pvt Ltd" class="edit-field" />
+
+        <label>Position:</label>
+        <span class="display-field" id="displayPosition">Software Engineer</span>
+        <input type="text" id="position" value="Software Engineer" class="edit-field" />
+
+        <label>Experience:</label>
+        <span class="display-field" id="displayExperience">3 Years</span>
+        <input type="text" id="experience" value="3 Years" class="edit-field" />
+
+        <label>Location:</label>
+        <span class="display-field" id="displayLocation">Mumbai</span>
+        <input type="text" id="location" value="Mumbai" class="edit-field" />
+      </form>
+      <button class="save-btn" id="saveProfileBtn">💾 Save Changes</button>
+    </section>
+
+    <section class="friends-bar">
+      <h2>Recommended Friends</h2>
+      <div class="friends-list">
+        <div class="friend-card" data-name="Anita Singh" data-batch="2017">Anita Singh<br /><small>Batch 2017</small></div>
+        <div class="friend-card" data-name="Vikram Patel" data-batch="2018">Vikram Patel<br /><small>Batch 2018</small></div>
+        <div class="friend-card" data-name="Sana Khan" data-batch="2016">Sana Khan<br /><small>Batch 2016</small></div>
+        <div class="friend-card" data-name="Rohit Verma" data-batch="2019">Rohit Verma<br /><small>Batch 2019</small></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div class="modal" id="friendModal">
+    <div class="modal-content">
+      <h3 id="modalName"></h3>
+      <p id="modalBatch"></p>
+      <button class="connect-btn" id="connectBtn">Connect</button>
+      <button class="close-modal" id="closeModal">Close</button>
+    </div>
+  </div>
+
+  <script>
+    localStorage.setItem("loggedInUser", JSON.stringify({
+  username: "Rahul Sharma",
+  email: "rahul@example.com",
+  phone: "+91-9876543210",
+  batch: "2018",
+  branch: "Computer Science",
+  company: "Tech Solutions Pvt Ltd",
+  position: "Software Engineer",
+  experience: "3 Years",
+  location: "Mumbai",
+  role: "alumni"
+}));
+
+    // Load logged-in user data
+    let user = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (!user || user.role !== "alumni") {
+      window.location.href = "index.html";
+    } else {
+      populateProfile(user);
+      toggleEditMode(false);  // start in view mode
+    }
+
+    // Fill data into spans and inputs
+    function populateProfile(userData) {
+      // Header
+      document.getElementById("alumniName").textContent = userData.username || "Unknown";
+      document.getElementById("alumniRole").textContent = `${userData.position || ""} | Batch ${userData.batch || ""}`;
+
+      // Academic Info
+      setField("Name", userData.username);
+      setField("Email", userData.email);
+      setField("Phone", userData.phone);
+      setField("Batch", userData.batch);
+      setField("Branch", userData.branch);
+
+      // Job Profile
+      setField("Company", userData.company);
+      setField("Position", userData.position);
+      setField("Experience", userData.experience);
+      setField("Location", userData.location);
+    }
+
+    // Helper to set both display span and input value
+    function setField(field, value) {
+      const span = document.getElementById("display" + field);
+      const input = document.getElementById(field.toLowerCase());
+      if(span) span.textContent = value || "";
+      if(input) input.value = value || "";
+    }
+
+    // Toggle between display and edit inputs
+    function toggleEditMode(isEditing) {
+      const spans = document.querySelectorAll("span.display-field");
+      const inputs = document.querySelectorAll("input.edit-field");
+      const editBtn = document.getElementById("editProfileBtn");
+      const saveBtn = document.getElementById("saveProfileBtn");
+
+      if (isEditing) {
+        spans.forEach(span => (span.style.display = "none"));
+        inputs.forEach(input => (input.style.display = "block"));
+        editBtn.style.display = "none";
+        saveBtn.style.display = "inline-block";
+      } else {
+        spans.forEach(span => (span.style.display = "inline-block"));
+        inputs.forEach(input => (input.style.display = "none"));
+        editBtn.style.display = "inline-block";
+        saveBtn.style.display = "none";
+      }
+    }
+
+    // On Edit button click
+    document.getElementById("editProfileBtn").addEventListener("click", () => {
+      toggleEditMode(true);
+    });
+
+    // On Save button click
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      // Update span texts with inputs
+      const fields = ["name", "email", "phone", "batch", "branch", "company", "position", "experience", "location"];
+      fields.forEach(field => {
+        const input = document.getElementById(field);
+        const span = document.getElementById("display" + capitalize(field));
+        if (input && span) {
+          span.textContent = input.value;
+        }
+      });
+
+      // Update header info too
+      const newName = document.getElementById("name").value;
+      const newPosition = document.getElementById("position").value;
+      const newBatch = document.getElementById("batch").value;
+      document.getElementById("alumniName").textContent = newName;
+      document.getElementById("alumniRole").textContent = `${newPosition} | Batch ${newBatch}`;
+
+      // Save to localStorage if you want persistent update
+      let updatedUser = {...user};
+      updatedUser.username = newName;
+      updatedUser.position = newPosition;
+      updatedUser.batch = newBatch;
+      updatedUser.email = document.getElementById("email").value;
+      updatedUser.phone = document.getElementById("phone").value;
+      updatedUser.branch = document.getElementById("branch").value;
+      updatedUser.company = document.getElementById("company").value;
+      updatedUser.experience = document.getElementById("experience").value;
+      updatedUser.location = document.getElementById("location").value;
+      localStorage.setItem("loggedInUser", JSON.stringify(updatedUser));
+      user = updatedUser;
+
+      toggleEditMode(false);
+      alert("Profile updated successfully!");
+    });
+
+    // Capitalize first letter helper
+    function capitalize(str) {
+      if (!str) return "";
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    // Friend Cards - Modal Logic
+    const friendCards = document.querySelectorAll(".friend-card");
+    const modal = document.getElementById("friendModal");
+    const modalName = document.getElementById("modalName");
+    const modalBatch = document.getElementById("modalBatch");
+    const closeModalBtn = document.getElementById("closeModal");
+    const connectBtn = document.getElementById("connectBtn");
+
+    friendCards.forEach(card => {
+      card.addEventListener("click", () => {
+        modalName.textContent = card.dataset.name;
+        modalBatch.textContent = "Batch " + card.dataset.batch;
+        modal.style.display = "flex";
+      });
+    });
+
+    closeModalBtn.addEventListener("click", () => {
+      modal.style.display = "none";
+    });
+
+    connectBtn.addEventListener("click", () => {
+      alert(`Connection request sent to ${modalName.textContent}!`);
+      modal.style.display = "none";
+    });
+
+    // Close modal if click outside content
+    window.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        modal.style.display = "none";
+      }
+    });
+
+    // Logout button action (example)
+    document.querySelector(".logout-btn").addEventListener("click", (e) => {
+      e.preventDefault();
+      localStorage.removeItem("loggedInUser");
+      window.location.href = "index.html";
+    });
+  </script>
+</body>
+</html>

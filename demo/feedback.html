@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Feedback Form - Alumni & Student</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap');
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: #f0f8ff;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      color: #023e8a;
+    }
+
+    .container {
+      background: white;
+      max-width: 480px;
+      width: 100%;
+      border-radius: 12px;
+      padding: 30px 25px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #0077B6;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #023e8a;
+    }
+
+    select, input, textarea {
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 2px solid #0077B6;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.3s ease;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    select:focus, input:focus, textarea:focus {
+      border-color: #023e8a;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    button {
+      background-color: #0077B6;
+      color: white;
+      border: none;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    button:hover {
+      background-color: #005f8c;
+    }
+
+    .success-message {
+      background-color: #d4edda;
+      color: #155724;
+      border-radius: 8px;
+      padding: 15px 20px;
+      margin-top: 15px;
+      font-weight: 600;
+      border: 1.5px solid #c3e6cb;
+      display: none;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 10px;
+      }
+      .container {
+        padding: 20px 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+   <button onclick="history.back()" 
+          style="position:absolute; left:20px; top:12px; background:white; color:#0077b6; font-weight:600; border:none; padding:6px 12px; border-radius:8px; cursor:pointer;">
+    ⬅ Back
+  </button>
+
+  <main class="container" role="main">
+    <h1>Feedback Form</h1>
+    <form id="feedbackForm" aria-describedby="formInstructions">
+      <p id="formInstructions" style="font-style: italic; color: #555;">
+        Please provide your feedback. Select whom to send Alumni or Student.
+      </p>
+
+      <label for="userType">To:</label>
+      <select id="userType" name="userType" required aria-required="true">
+        <option value="" disabled selected>Select one</option>
+        <option value="Alumni">Alumni</option>
+        <option value="Student">Student</option>
+      </select>
+
+      <label for="name">Name of Recipient:</label>
+      <input type="text" id="name" name="name" required aria-required="true" placeholder="full name" />
+
+      <label for="email">Email Address:</label>
+      <input type="email" id="email" name="email" required aria-required="true" placeholder="you@example.com" />
+
+      <label for="feedback">Your Feedback:</label>
+      <textarea id="feedback" name="feedback" required aria-required="true" placeholder="Write your feedback here..."></textarea>
+
+      <button type="submit">Submit Feedback</button>
+    </form>
+
+    <div class="success-message" id="successMessage" role="alert" aria-live="assertive">
+      Thank you for your feedback! We appreciate your time.
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('feedbackForm');
+    const successMessage = document.getElementById('successMessage');
+
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+
+      // Simple client-side validation
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      // Gather feedback data
+      const feedbackData = {
+        userType: form.userType.value,
+        name: form.name.value.trim(),
+        email: form.email.value.trim(),
+        feedback: form.feedback.value.trim(),
+        submittedAt: new Date().toISOString()
+      };
+
+      // Save feedback to localStorage (for demo only)
+      let storedFeedback = JSON.parse(localStorage.getItem('feedbackData')) || [];
+      storedFeedback.push(feedbackData);
+      localStorage.setItem('feedbackData', JSON.stringify(storedFeedback));
+
+      // Show success message
+      successMessage.style.display = 'block';
+
+      // Reset the form
+      form.reset();
+
+      // Optionally hide success message after a few seconds
+      setTimeout(() => {
+        successMessage.style.display = 'none';
+      }, 6000);
+    });
+  </script>
+
+</body>
+</html>

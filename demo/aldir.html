@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Alumni Directory</title>
+<style>
+  body { font-family: 'Montserrat', sans-serif; margin:0; background:#f0f8ff; color:#023e8a; }
+  h1 { text-align:center; color:#0077B6; margin:20px 0; }
+  .search-box {
+    text-align:center;
+    margin-bottom:15px;
+  }
+  .search-box input {
+    padding:8px 12px;
+    width: 60%;
+    border:1px solid #0077B6;
+    border-radius:8px;
+    font-size:16px;
+  }
+  table { width:90%; margin:20px auto; border-collapse:collapse; }
+  th, td { border:1px solid #0077B6; padding:8px 12px; text-align:center; }
+  th { background:#0077B6; color:white; }
+  button { padding:6px 12px; border:none; border-radius:6px; cursor:pointer; margin:2px; }
+  .edit-btn { background:#0096c7; color:white; }
+  .view-btn { background:#48cae4; color:white; }
+  #popup-overlay { display:none; position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.5); z-index:90; }
+  #edit-popup { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); background:white; border-radius:10px; box-shadow:0 6px 25px rgba(0,0,0,0.3); padding:20px 25px; z-index:100; width:350px; }
+  #edit-popup img { width:100px; height:100px; border-radius:50%; object-fit:cover; margin-bottom:10px; border:2px solid #0077B6; display:block; margin-left:auto; margin-right:auto;}
+  #edit-popup input, #edit-popup select { width:100%; margin-bottom:8px; padding:6px; border-radius:6px; border:1px solid #0077B6; }
+  #edit-popup button { width:48%; margin-top:10px; }
+  .readonly-field { font-weight:bold; margin:4px 0; }
+</style>
+</head>
+<body>
+<button id="backBtn" style="margin: 10px 20px; padding: 8px 16px; background:#0077B6; color:#fff; border:none; border-radius:8px; cursor:pointer;height:50px;">Go Back</button>
+<script>
+  document.getElementById("backBtn").addEventListener("click", () => history.back());
+</script>
+
+<h1>Admin Alumni Directory</h1>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="Search by name, branch, batch, or city...">
+</div>
+
+<table id="alumniTable">
+  <thead>
+    <tr>
+      <th>Photo</th>
+      <th>Name</th>
+      <th>Gender</th>
+      <th>Batch</th>
+      <th>Branch</th>
+      <th>City</th>
+      <th>Email</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<!-- Popup overlay -->
+<div id="popup-overlay"></div>
+
+<!-- Edit/View Popup -->
+<div id="edit-popup">
+  <img id="popupPhoto" src="" alt="Alumni Photo">
+  <div id="popupFields"></div>
+  <input type="file" id="popupPhotoInput" accept="image/*">
+  <input type="text" id="popupName" placeholder="Name">
+  <select id="popupGender">
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+    <option value="Other">Other</option>
+  </select>
+  <input type="number" id="popupYear" placeholder="Graduation Year">
+  <input type="text" id="popupBranch" placeholder="Branch">
+  <input type="text" id="popupCity" placeholder="City">
+  <input type="email" id="popupEmail" placeholder="Email">
+  <div style="display:flex; justify-content:space-between;">
+    <button id="saveBtn" class="edit-btn">Save</button>
+    <button id="closePopupBtn" class="view-btn">Close</button>
+  </div>
+</div>
+
+<script>
+let alumniData = JSON.parse(localStorage.getItem('alumniData')) || [
+  { id:1, name:"John Doe", gender:"Male", graduationYear:2010, branch:"Computer Science", city:"New York", email:"john.doe@example.com", photo:"https://randomuser.me/api/portraits/men/1.jpg" },
+  { id:2, name:"Priya Singh", gender:"Female", graduationYear:2015, branch:"Electrical", city:"Delhi", email:"priya.singh@example.com", photo:"https://randomuser.me/api/portraits/women/2.jpg" },
+];
+
+const tableBody = document.querySelector('#alumniTable tbody');
+const popupOverlay = document.getElementById('popup-overlay');
+const editPopup = document.getElementById('edit-popup');
+const popupPhoto = document.getElementById('popupPhoto');
+const popupPhotoInput = document.getElementById('popupPhotoInput');
+const popupName = document.getElementById('popupName');
+const popupGender = document.getElementById('popupGender');
+const popupYear = document.getElementById('popupYear');
+const popupBranch = document.getElementById('popupBranch');
+const popupCity = document.getElementById('popupCity');
+const popupEmail = document.getElementById('popupEmail');
+const popupFields = document.getElementById('popupFields');
+const saveBtn = document.getElementById('saveBtn');
+const closePopupBtn = document.getElementById('closePopupBtn');
+
+let currentEditIndex = null;
+
+// Render Table
+function renderTable(filter = ""){
+  tableBody.innerHTML = '';
+  alumniData
+    .filter(alumni => {
+      const text = `${alumni.name} ${alumni.branch} ${alumni.city} ${alumni.graduationYear}`.toLowerCase();
+      return text.includes(filter.toLowerCase());
+    })
+    .forEach((alumni, index)=>{
+      const row = document.createElement('tr');
+      row.innerHTML = `
+        <td><img src="${alumni.photo}" width="50" height="50" style="border-radius:50%; object-fit:cover;"></td>
+        <td>${alumni.name}</td>
+        <td>${alumni.gender}</td>
+        <td>${alumni.graduationYear}</td>
+        <td>${alumni.branch}</td>
+        <td>${alumni.city}</td>
+        <td>${alumni.email}</td>
+        <td>
+          <button class="view-btn" data-index="${index}">View</button>
+          <button class="edit-btn" data-index="${index}">Edit</button>
+        </td>
+      `;
+      tableBody.appendChild(row);
+    });
+
+  document.querySelectorAll('.edit-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> openPopup(parseInt(btn.dataset.index), true));
+  });
+  document.querySelectorAll('.view-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> openPopup(parseInt(btn.dataset.index), false));
+  });
+}
+
+// Open Popup
+function openPopup(index, editable){
+  currentEditIndex = index;
+  const alumni = alumniData[index];
+
+  popupPhoto.src = alumni.photo;
+  popupPhotoInput.value = '';
+  
+  if(editable){
+    popupFields.style.display = 'none';
+    popupName.value = alumni.name;
+    popupGender.value = alumni.gender;
+    popupYear.value = alumni.graduationYear;
+    popupBranch.value = alumni.branch;
+    popupCity.value = alumni.city;
+    popupEmail.value = alumni.email;
+    [popupName, popupGender, popupYear, popupBranch, popupCity, popupEmail, popupPhotoInput, saveBtn].forEach(el=>{
+      el.style.display = 'block';
+    });
+  } else {
+    popupFields.innerHTML = `
+      <p class="readonly-field">Name: ${alumni.name}</p>
+      <p class="readonly-field">Gender: ${alumni.gender}</p>
+      <p class="readonly-field">Graduation Year: ${alumni.graduationYear}</p>
+      <p class="readonly-field">Branch: ${alumni.branch}</p>
+      <p class="readonly-field">City: ${alumni.city}</p>
+      <p class="readonly-field">Email: ${alumni.email}</p>
+    `;
+    popupFields.style.display = 'block';
+    [popupName, popupGender, popupYear, popupBranch, popupCity, popupEmail, popupPhotoInput, saveBtn].forEach(el=>{
+      el.style.display = 'none';
+    });
+  }
+
+  popupOverlay.style.display = 'block';
+  editPopup.style.display = 'block';
+}
+
+// Close Popup
+function closePopup(){
+  editPopup.style.display = 'none';
+  popupOverlay.style.display = 'none';
+}
+
+// Handle photo upload
+popupPhotoInput.addEventListener('change', function(){
+  const file = this.files[0];
+  if(file){
+    const reader = new FileReader();
+    reader.onload = function(e){
+      popupPhoto.src = e.target.result;
+    }
+    reader.readAsDataURL(file);
+  }
+});
+
+// Save changes
+saveBtn.addEventListener('click', ()=>{
+  if(currentEditIndex !== null){
+    alumniData[currentEditIndex] = {
+      ...alumniData[currentEditIndex],
+      name: popupName.value,
+      gender: popupGender.value,
+      graduationYear: parseInt(popupYear.value),
+      branch: popupBranch.value,
+      city: popupCity.value,
+      email: popupEmail.value,
+      photo: popupPhoto.src
+    };
+    localStorage.setItem('alumniData', JSON.stringify(alumniData));
+    renderTable();
+    closePopup();
+  }
+});
+
+closePopupBtn.addEventListener('click', closePopup);
+popupOverlay.addEventListener('click', closePopup);
+
+// Search filter
+document.getElementById('searchInput').addEventListener('input', (e)=>{
+  renderTable(e.target.value);
+});
+
+// Initialize
+renderTable();
+</script>
+
+</body>
+</html>

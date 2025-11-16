@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Alumni Directory</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@500&display=swap');
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      background: #f0f8ff;
+      color: #023e8a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .nav-bar {
+      background-color: #0077B6;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .nav-left, .nav-right {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .nav-left a, .nav-right a {
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background-color: #0096c7;
+      transition: background-color 0.3s ease;
+    }
+    .nav-left a:hover, .nav-right a:hover {
+      background-color: #005f8c;
+    }
+
+    .header {
+      text-align: center;
+      margin: 20px 0 10px;
+    }
+    .header h1 {
+      margin: 0;
+      color: #0077B6;
+      font-weight: 700;
+    }
+    .alumni-count {
+      margin-top: 4px;
+      font-weight: 600;
+      color: #023e8a;
+    }
+
+    .filters {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding: 0 10px 20px;
+      max-width: 900px;
+      margin: 0 auto 10px auto;
+    }
+    .filters label {
+      font-weight: 600;
+      color: #023e8a;
+      display: block;
+      margin-bottom: 4px;
+    }
+    select, input[type="text"] {
+      padding: 6px 10px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #0077B6;
+      outline: none;
+      width: 150px;
+      max-width: 100%;
+      transition: border-color 0.3s ease;
+    }
+    select:focus, input[type="text"]:focus {
+      border-color: #023e8a;
+    }
+
+    /* Alumni cards container */
+    .alumni-list {
+      max-width: 900px;
+      margin: 0 auto 40px auto;
+      padding: 0 10px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      flex-grow: 1;
+      min-height: 300px;
+    }
+
+    /* Card style */
+    .alumni-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      padding: 15px 20px;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: box-shadow 0.3s ease;
+    }
+    .alumni-card:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+
+    .alumni-photo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 12px;
+      border: 2px solid #0077B6;
+    }
+
+    .alumni-name {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0077B6;
+      margin-bottom: 8px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .alumni-info {
+      font-size: 14px;
+      color: #023e8a;
+      margin: 2px 0;
+    }
+
+    /* Flashcard popup */
+    #flashcard-popup {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.3);
+      padding: 25px 30px;
+      z-index: 100;
+      width: 320px;
+      text-align: center;
+    }
+    #flashcard-popup img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #0077B6;
+      margin-bottom: 15px;
+    }
+    #flashcard-popup h3 {
+      margin: 0 0 12px 0;
+      color: #0077B6;
+      font-weight: 700;
+      font-size: 22px;
+    }
+    #flashcard-popup p {
+      margin: 5px 0;
+      font-size: 16px;
+      color: #023e8a;
+    }
+    #flashcard-popup button {
+      margin-top: 15px;
+      padding: 8px 16px;
+      font-weight: 600;
+      background-color: #0077B6;
+      border: none;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    #flashcard-popup button:hover {
+      background-color: #005f8c;
+    }
+
+    /* Overlay for popup */
+    #popup-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 90;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .filters {
+        flex-direction: column;
+        align-items: center;
+      }
+      select, input[type="text"] {
+        width: 90%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="nav-bar">
+    <div class="nav-left">
+      <button id="backBtn">Go Back</button>
+      <script>
+        document.getElementById("backBtn").addEventListener("click", () => history.back());
+      </script>
+    </div>
+    <div class="nav-right">
+      <a href="#" id="logoutBtn">Logout</a>
+    </div>
+  </nav>
+
+
+  <div class="header">
+    <h1>Alumni Directory</h1>
+    <div class="alumni-count" id="alumniCount">Total Alumni: 0</div>
+  </div>
+
+  <section class="filters">
+    <div>
+      <label for="filterGender">Gender:</label>
+      <select id="filterGender" aria-label="Filter by Gender">
+        <option value="all">All</option>
+        <option value="Male">Male</option>
+        <option value="Female">Female</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    <div>
+      <label for="filterYear">Graduation Year:</label>
+      <select id="filterYear" aria-label="Filter by Graduation Year">
+        <option value="all">All</option>
+      </select>
+    </div>
+    <div>
+      <label for="filterBranch">Branch:</label>
+      <select id="filterBranch" aria-label="Filter by Branch">
+        <option value="all">All</option>
+      </select>
+    </div>
+    <div>
+      <label for="searchName">Search Name:</label>
+      <input type="text" id="searchName" placeholder="Type name to search" aria-label="Search alumni by name" />
+    </div>
+  </section>
+
+  <section class="alumni-list" id="alumniList" aria-live="polite" aria-atomic="true">
+    <!-- Alumni cards will be injected here -->
+  </section>
+
+  <!-- Popup flashcard -->
+  <div id="popup-overlay"></div>
+  <div id="flashcard-popup" role="dialog" aria-modal="true" aria-labelledby="flashcard-name" aria-describedby="flashcard-details">
+    <img id="flashcard-photo" src="" alt="Alumni Photo" />
+    <h3 id="flashcard-name"></h3>
+    <div id="flashcard-details">
+      <p><strong>Batch:</strong> <span id="flashcard-batch"></span></p>
+      <p><strong>Branch:</strong> <span id="flashcard-branch"></span></p>
+    </div>
+    <button id="closePopupBtn" aria-label="Close Alumni Details">Close</button>
+  </div>
+
+<script>
+  const alumniData = [
+  { id: 1, name: "John Doe", gender: "Male", graduationYear: 2010, branch: "Computer Science", email: "john.doe@example.com", city: "New York", photo: "https://randomuser.me/api/portraits/men/1.jpg" },
+  { id: 2, name: "Priya Singh", gender: "Female", graduationYear: 2015, branch: "Electrical", email: "priya.singh@example.com", city: "Delhi", photo: "https://randomuser.me/api/portraits/women/2.jpg" },
+  { id: 3, name: "Michael Lee", gender: "Male", graduationYear: 2012, branch: "Mechanical", email: "michael.lee@example.com", city: "San Francisco", photo: "https://randomuser.me/api/portraits/men/3.jpg" },
+  { id: 4, name: "Sara Patel", gender: "Female", graduationYear: 2018, branch: "Civil", email: "sara.patel@example.com", city: "London", photo: "https://randomuser.me/api/portraits/women/4.jpg" },
+  { id: 5, name: "Carlos Ruiz", gender: "Male", graduationYear: 2011, branch: "Computer Science", email: "carlos.ruiz@example.com", city: "Mexico City", photo: "https://randomuser.me/api/portraits/men/5.jpg" },
+  { id: 6, name: "Chen Wei", gender: "Male", graduationYear: 2014, branch: "Electrical", email: "chen.wei@example.com", city: "Shanghai", photo: "https://randomuser.me/api/portraits/men/6.jpg" },
+  { id: 7, name: "Fatima Zahra", gender: "Female", graduationYear: 2013, branch: "Civil", email: "fatima.zahra@example.com", city: "Casablanca", photo: "https://randomuser.me/api/portraits/women/7.jpg" },
+  { id: 8, name: "Alex Morgan", gender: "Other", graduationYear: 2016, branch: "Mechanical", email: "alex.morgan@example.com", city: "Toronto", photo: "https://randomuser.me/api/portraits/lego/1.jpg" },
+  { id: 9, name: "Emily Davis", gender: "Female", graduationYear: 2019, branch: "Computer Science", email: "emily.davis@example.com", city: "Sydney", photo: "https://randomuser.me/api/portraits/women/8.jpg" },
+  { id: 10, name: "Robert Johnson", gender: "Male", graduationYear: 2010, branch: "Mechanical", email: "robert.johnson@example.com", city: "Chicago", photo: "https://randomuser.me/api/portraits/men/9.jpg" },
+  { id: 11, name: "Aisha Khan", gender: "Female", graduationYear: 2011, branch: "Electrical", email: "aisha.khan@example.com", city: "Karachi", photo: "https://randomuser.me/api/portraits/women/10.jpg" },
+  { id: 12, name: "Liam Brown", gender: "Male", graduationYear: 2013, branch: "Civil", email: "liam.brown@example.com", city: "London", photo: "https://randomuser.me/api/portraits/men/11.jpg" },
+  { id: 13, name: "Sofia Garcia", gender: "Female", graduationYear: 2017, branch: "Computer Science", email: "sofia.garcia@example.com", city: "Madrid", photo: "https://randomuser.me/api/portraits/women/12.jpg" },
+  { id: 14, name: "Noah Wilson", gender: "Male", graduationYear: 2012, branch: "Mechanical", email: "noah.wilson@example.com", city: "Seattle", photo: "https://randomuser.me/api/portraits/men/13.jpg" },
+  { id: 15, name: "Maya Shah", gender: "Female", graduationYear: 2014, branch: "Electrical", email: "maya.shah@example.com", city: "Mumbai", photo: "https://randomuser.me/api/portraits/women/14.jpg" },
+  { id: 16, name: "Ethan Martinez", gender: "Male", graduationYear: 2018, branch: "Civil", email: "ethan.martinez@example.com", city: "Los Angeles", photo: "https://randomuser.me/api/portraits/men/15.jpg" },
+  { id: 17, name: "Zara Ali", gender: "Female", graduationYear: 2010, branch: "Computer Science", email: "zara.ali@example.com", city: "Dubai", photo: "https://randomuser.me/api/portraits/women/16.jpg" },
+  { id: 18, name: "Oliver Thomas", gender: "Male", graduationYear: 2015, branch: "Mechanical", email: "oliver.thomas@example.com", city: "Melbourne", photo: "https://randomuser.me/api/portraits/men/17.jpg" },
+  { id: 19, name: "Isabella Lopez", gender: "Female", graduationYear: 2013, branch: "Electrical", email: "isabella.lopez@example.com", city: "Buenos Aires", photo: "https://randomuser.me/api/portraits/women/18.jpg" },
+  { id: 20, name: "Lucas Nguyen", gender: "Male", graduationYear: 2016, branch: "Civil", email: "lucas.nguyen@example.com", city: "Ho Chi Minh City", photo: "https://randomuser.me/api/portraits/men/19.jpg" },
+  { id: 21, name: "Amara Patel", gender: "Female", graduationYear: 2011, branch: "Computer Science", email: "amara.patel@example.com", city: "Ahmedabad", photo: "https://randomuser.me/api/portraits/women/20.jpg" },
+  { id: 22, name: "Benjamin Clark", gender: "Male", graduationYear: 2014, branch: "Mechanical", email: "benjamin.clark@example.com", city: "Boston", photo: "https://randomuser.me/api/portraits/men/21.jpg" },
+  { id: 23, name: "Nina Kovacs", gender: "Female", graduationYear: 2017, branch: "Electrical", email: "nina.kovacs@example.com", city: "Budapest", photo: "https://randomuser.me/api/portraits/women/22.jpg" },
+  { id: 24, name: "Jack Murphy", gender: "Male", graduationYear: 2012, branch: "Civil", email: "jack.murphy@example.com", city: "Dublin", photo: "https://randomuser.me/api/portraits/men/23.jpg" },
+  { id: 25, name: "Layla Hassan", gender: "Female", graduationYear: 2013, branch: "Computer Science", email: "layla.hassan@example.com", city: "Cairo", photo: "https://randomuser.me/api/portraits/women/24.jpg" },
+  { id: 26, name: "David Kim", gender: "Male", graduationYear: 2010, branch: "Mechanical", email: "david.kim@example.com", city: "Seoul", photo: "https://randomuser.me/api/portraits/men/25.jpg" },
+  { id: 27, name: "Elena Petrova", gender: "Female", graduationYear: 2015, branch: "Electrical", email: "elena.petrova@example.com", city: "Moscow", photo: "https://randomuser.me/api/portraits/women/26.jpg" },
+  { id: 28, name: "Omar Youssef", gender: "Male", graduationYear: 2011, branch: "Civil", email: "omar.youssef@example.com", city: "Cairo", photo: "https://randomuser.me/api/portraits/men/27.jpg" },
+  { id: 29, name: "Sophia Martins", gender: "Female", graduationYear: 2018, branch: "Computer Science", email: "sophia.martins@example.com", city: "Lisbon", photo: "https://randomuser.me/api/portraits/women/28.jpg" },
+  { id: 30, name: "Henry Walker", gender: "Male", graduationYear: 2013, branch: "Mechanical", email: "henry.walker@example.com", city: "New York", photo: "https://randomuser.me/api/portraits/men/29.jpg" },
+  { id: 31, name: "Mia Lopez", gender: "Female", graduationYear: 2016, branch: "Electrical", email: "mia.lopez@example.com", city: "Mexico City", photo: "https://randomuser.me/api/portraits/women/30.jpg" },
+  { id: 32, name: "Evan Thompson", gender: "Male", graduationYear: 2014, branch: "Civil", email: "evan.thompson@example.com", city: "Chicago", photo: "https://randomuser.me/api/portraits/men/31.jpg" },
+  { id: 33, name: "Zoe Brown", gender: "Female", graduationYear: 2010, branch: "Computer Science", email: "zoe.brown@example.com", city: "London", photo: "https://randomuser.me/api/portraits/women/32.jpg" },
+  { id: 34, name: "George Miller", gender: "Male", graduationYear: 2015, branch: "Mechanical", email: "george.miller@example.com", city: "Sydney", photo: "https://randomuser.me/api/portraits/men/33.jpg" },
+  { id: 35, name: "Lina Svensson", gender: "Female", graduationYear: 2013, branch: "Electrical", email: "lina.svensson@example.com", city: "Stockholm", photo: "https://randomuser.me/api/portraits/women/34.jpg" },
+  { id: 36, name: "Jackie Chan", gender: "Male", graduationYear: 2012, branch: "Civil", email: "jackie.chan@example.com", city: "Hong Kong", photo: "https://randomuser.me/api/portraits/men/35.jpg" },
+  { id: 37, name: "Amelia Wilson", gender: "Female", graduationYear: 2011, branch: "Computer Science", email: "amelia.wilson@example.com", city: "Melbourne", photo: "https://randomuser.me/api/portraits/women/36.jpg" },
+  { id: 38, name: "Luca Rossi", gender: "Male", graduationYear: 2014, branch: "Mechanical", email: "luca.rossi@example.com", city: "Rome", photo: "https://randomuser.me/api/portraits/men/37.jpg" },
+  { id: 39, name: "Ava Johnson", gender: "Female", graduationYear: 2016, branch: "Electrical", email: "ava.johnson@example.com", city: "Toronto", photo: "https://randomuser.me/api/portraits/women/38.jpg" },
+  { id: 40, name: "Matthew Evans", gender: "Male", graduationYear: 2010, branch: "Civil", email: "matthew.evans@example.com", city: "Dublin", photo: "https://randomuser.me/api/portraits/men/39.jpg" },
+  { id: 41, name: "Chloe Davis", gender: "Female", graduationYear: 2013, branch: "Computer Science", email: "chloe.davis@example.com", city: "New York", photo: "https://randomuser.me/api/portraits/women/40.jpg" },
+  { id: 42, name: "Ryan Baker", gender: "Male", graduationYear: 2015, branch: "Mechanical", email: "ryan.baker@example.com", city: "Los Angeles", photo: "https://randomuser.me/api/portraits/men/41.jpg" },
+  { id: 43, name: "Nora Ahmed", gender: "Female", graduationYear: 2017, branch: "Electrical", email: "nora.ahmed@example.com", city: "Cairo", photo: "https://randomuser.me/api/portraits/women/42.jpg" },
+  { id: 44, name: "Daniel Green", gender: "Male", graduationYear: 2014, branch: "Civil", email: "daniel.green@example.com", city: "London", photo: "https://randomuser.me/api/portraits/men/43.jpg" },
+  { id: 45, name: "Sana Malik", gender: "Female", graduationYear: 2011, branch: "Computer Science", email: "sana.malik@example.com", city: "Islamabad", photo: "https://randomuser.me/api/portraits/women/44.jpg" },
+  { id: 46, name: "James Carter", gender: "Male", graduationYear: 2012, branch: "Mechanical", email: "james.carter@example.com", city: "Chicago", photo: "https://randomuser.me/api/portraits/men/45.jpg" },
+  { id: 47, name: "Maria Hernandez", gender: "Female", graduationYear: 2016, branch: "Electrical", email: "maria.hernandez@example.com", city: "Madrid", photo: "https://randomuser.me/api/portraits/women/46.jpg" },
+  { id: 48, name: "Ethan Scott", gender: "Male", graduationYear: 2013, branch: "Civil", email: "ethan.scott@example.com", city: "Boston", photo: "https://randomuser.me/api/portraits/men/47.jpg" },
+  { id: 49, name: "Olivia Turner", gender: "Female", graduationYear: 2010, branch: "Computer Science", email: "olivia.turner@example.com", city: "Toronto", photo: "https://randomuser.me/api/portraits/women/48.jpg" },
+  { id: 50, name: "Liam Parker", gender: "Male", graduationYear: 2015, branch: "Mechanical", email: "liam.parker@example.com", city: "Seattle", photo: "https://randomuser.me/api/portraits/men/49.jpg" },
+  { id: 51, name: "Emma Watson", gender: "Female", graduationYear: 2014, branch: "Electrical", email: "emma.watson@example.com", city: "London", photo: "https://randomuser.me/api/portraits/women/50.jpg" },
+  { id: 52, name: "Noah Robinson", gender: "Male", graduationYear: 2012, branch: "Civil", email: "noah.robinson@example.com", city: "Melbourne", photo: "https://randomuser.me/api/portraits/men/51.jpg" },
+  { id: 53, name: "Sophia Clark", gender: "Female", graduationYear: 2017, branch: "Computer Science", email: "sophia.clark@example.com", city: "Sydney", photo: "https://randomuser.me/api/portraits/women/52.jpg" },
+  { id: 54, name: "Jacob Lewis", gender: "Male", graduationYear: 2010, branch: "Mechanical", email: "jacob.lewis@example.com", city: "New York", photo: "https://randomuser.me/api/portraits/men/53.jpg" },
+  { id: 55, name: "Mila Scott", gender: "Female", graduationYear: 2013, branch: "Electrical", email: "mila.scott@example.com", city: "Dublin", photo: "https://randomuser.me/api/portraits/women/54.jpg" },
+  { id: 56, name: "William Moore", gender: "Male", graduationYear: 2011, branch: "Civil", email: "william.moore@example.com", city: "Chicago", photo: "https://randomuser.me/api/portraits/men/55.jpg" },
+  { id: 57, name: "Isabella Adams", gender: "Female", graduationYear: 2016, branch: "Computer Science", email: "isabella.adams@example.com", city: "London", photo: "https://randomuser.me/api/portraits/women/56.jpg" },
+  { id: 58, name: "Michael King", gender: "Male", graduationYear: 2014, branch: "Mechanical", email: "michael.king@example.com", city: "Boston", photo: "https://randomuser.me/api/portraits/men/57.jpg" },
+  { id: 59, name: "Ava Scott", gender: "Female", graduationYear: 2013, branch: "Electrical", email: "ava.scott@example.com", city: "Toronto", photo: "https://randomuser.me/api/portraits/women/58.jpg" },
+  { id: 60, name: "James Turner", gender: "Male", graduationYear: 2015, branch: "Civil", email: "james.turner@example.com", city: "Seattle", photo: "https://randomuser.me/api/portraits/men/59.jpg" },
+  { id: 61, name: "Ella Hughes", gender: "Female", graduationYear: 2011, branch: "Computer Science", email: "ella.hughes@example.com", city: "Melbourne", photo: "https://randomuser.me/api/portraits/women/60.jpg" },
+  { id: 62, name: "Benjamin Martinez", gender: "Male", graduationYear: 2012, branch: "Mechanical", email: "benjamin.martinez@example.com", city: "Mexico City", photo: "https://randomuser.me/api/portraits/men/61.jpg" },
+  { id: 63, name: "Maya Singh", gender: "Female", graduationYear: 2014, branch: "Electrical", email: "maya.singh@example.com", city: "Delhi", photo: "https://randomuser.me/api/portraits/women/62.jpg" },
+  { id: 64, name: "Samuel White", gender: "Male", graduationYear: 2013, branch: "Civil", email: "samuel.white@example.com", city: "Chicago", photo: "https://randomuser.me/api/portraits/men/63.jpg" },
+  { id: 65, name: "Ava Wilson", gender: "Female", graduationYear: 2010, branch: "Computer Science", email: "ava.wilson@example.com", city: "New York", photo: "https://randomuser.me/api/portraits/women/64.jpg" },
+  { id: 66, name: "Daniel Harris", gender: "Male", graduationYear: 2015, branch: "Mechanical", email: "daniel.harris@example.com", city: "London", photo: "https://randomuser.me/api/portraits/men/65.jpg" },
+  { id: 67, name: "Grace Lee", gender: "Female", graduationYear: 2017, branch: "Electrical", email: "grace.lee@example.com", city: "San Francisco", photo: "https://randomuser.me/api/portraits/women/66.jpg" },
+  { id: 68, name: "Jack Young", gender: "Male", graduationYear: 2014, branch: "Civil", email: "jack.young@example.com", city: "Boston", photo: "https://randomuser.me/api/portraits/men/67.jpg" },
+  { id: 69, name: "Nina Brown", gender: "Female", graduationYear: 2013, branch: "Computer Science", email: "nina.brown@example.com", city: "Toronto", photo: "https://randomuser.me/api/portraits/women/68.jpg" },
+  { id: 70, name: "Liam Wilson", gender: "Male", graduationYear: 2012, branch: "Mechanical", email: "liam.wilson@example.com", city: "Seattle", photo: "https://randomuser.me/api/portraits/men/69.jpg" }
+];
+
+
+  // DOM elements
+  const alumniListElem = document.getElementById('alumniList');
+  const alumniCountElem = document.getElementById('alumniCount');
+  const filterGender = document.getElementById('filterGender');
+  const filterYear = document.getElementById('filterYear');
+  const filterBranch = document.getElementById('filterBranch');
+  const searchName = document.getElementById('searchName');
+  const flashcardPopup = document.getElementById('flashcard-popup');
+  const popupOverlay = document.getElementById('popup-overlay');
+  const closePopupBtn = document.getElementById('closePopupBtn');
+
+  // Populate filter dropdowns dynamically
+  function populateFilters() {
+    // Years
+    const years = [...new Set(alumniData.map(a => a.graduationYear))].sort((a,b) => b - a);
+    years.forEach(year => {
+      const option = document.createElement('option');
+      option.value = year;
+      option.textContent = year;
+      filterYear.appendChild(option);
+    });
+    // Branches
+    const branches = [...new Set(alumniData.map(a => a.branch))].sort();
+    branches.forEach(branch => {
+      const option = document.createElement('option');
+      option.value = branch;
+      option.textContent = branch;
+      filterBranch.appendChild(option);
+    });
+  }
+
+  // Render alumni cards based on filtered data
+  function renderAlumniList(filteredAlumni) {
+    alumniListElem.innerHTML = '';
+    alumniCountElem.textContent = `Total Alumni: ${filteredAlumni.length}`;
+
+    if (filteredAlumni.length === 0) {
+      alumniListElem.innerHTML = '<p style="text-align:center; font-style: italic; color: #555;">No alumni found.</p>';
+      return;
+    }
+
+    filteredAlumni.forEach(alumni => {
+      const card = document.createElement('article');
+      card.className = 'alumni-card';
+
+      card.innerHTML = `
+        <img src="${alumni.photo}" alt="${alumni.name} photo" class="alumni-photo" />
+        <div class="alumni-name" tabindex="0" role="button" aria-pressed="false">${alumni.name}</div>
+        <div class="alumni-info"><strong>Batch:</strong> ${alumni.graduationYear}</div>
+        <div class="alumni-info"><strong>Branch:</strong> ${alumni.branch}</div>
+      `;
+
+      // Show flashcard popup on clicking or keyboard pressing Enter on name
+      const nameElem = card.querySelector('.alumni-name');
+      nameElem.addEventListener('click', () => openFlashcard(alumni));
+      nameElem.addEventListener('keydown', (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openFlashcard(alumni);
+        }
+      });
+
+      alumniListElem.appendChild(card);
+    });
+  }
+
+  // Open flashcard popup with alumni info
+  function openFlashcard(alumni) {
+    document.getElementById('flashcard-photo').src = alumni.photo;
+    document.getElementById('flashcard-photo').alt = `${alumni.name} photo`;
+    document.getElementById('flashcard-name').textContent = alumni.name;
+    document.getElementById('flashcard-batch').textContent = alumni.graduationYear;
+    document.getElementById('flashcard-branch').textContent = alumni.branch;
+
+    flashcardPopup.style.display = 'block';
+    popupOverlay.style.display = 'block';
+
+    closePopupBtn.focus();
+  }
+
+  // Close flashcard popup
+  function closeFlashcard() {
+    flashcardPopup.style.display = 'none';
+    popupOverlay.style.display = 'none';
+  }
+
+  // Filter alumni based on selected filters and search input
+  function filterAlumni() {
+    let filtered = alumniData;
+
+    const genderVal = filterGender.value;
+    const yearVal = filterYear.value;
+    const branchVal = filterBranch.value;
+    const searchVal = searchName.value.trim().toLowerCase();
+
+    if (genderVal !== 'all') {
+      filtered = filtered.filter(a => a.gender === genderVal);
+    }
+    if (yearVal !== 'all') {
+      filtered = filtered.filter(a => String(a.graduationYear) === yearVal);
+    }
+    if (branchVal !== 'all') {
+      filtered = filtered.filter(a => a.branch === branchVal);
+    }
+    if (searchVal !== '') {
+      filtered = filtered.filter(a => a.name.toLowerCase().includes(searchVal));
+    }
+
+    renderAlumniList(filtered);
+  }
+
+  // Event listeners for filters & search
+  filterGender.addEventListener('change', filterAlumni);
+  filterYear.addEventListener('change', filterAlumni);
+  filterBranch.addEventListener('change', filterAlumni);
+  searchName.addEventListener('input', filterAlumni);
+
+  closePopupBtn.addEventListener('click', closeFlashcard);
+  popupOverlay.addEventListener('click', closeFlashcard);
+
+  // Escape key closes popup
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && flashcardPopup.style.display === 'block') {
+      closeFlashcard();
+    }
+  });
+
+  // Initialize page
+  populateFilters();
+  renderAlumniList(alumniData);
+
+  // Logout button dummy handler
+  document.getElementById('logoutBtn').addEventListener('click', (e) => {
+    e.preventDefault();
+    alert('Logging out...');
+    // Add your logout logic here
+  });
+</script>
+
+</body>
+</html>
